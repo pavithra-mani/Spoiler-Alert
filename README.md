@@ -56,3 +56,72 @@ Smart Logistic Units (SLUs) Study / ResearchGate
 Developed shelf life models based on non-destructive chemical markers like Volatile Organic Compounds (VOCs) and $\text{CO}_{2}$ detected by specialized RF-enabled sensors to estimate shelf life.
 Sensor Specificity and Cost: This high-tech approach requires specialized chemical sensor arrays, which may be complex and costly to deploy widely in fragmented Indian logistics.9 Furthermore, it doesn't account for the independent physical degradation (kinematics) that impacts milk proteins, which can occur before chemical markers become prominent.
 
+---
+
+## Technical Implementation
+
+### System Architecture
+
+The PSLS implementation consists of four core modules:
+
+1. **Signal Processing & Filtering** (`filter.py`)
+   - Bandpass filtering of raw accelerometer data (0.5-20 Hz)
+   - Mean Kinetic Temperature (MKT) calculation using Arrhenius kinetics
+   - IRI proxy estimation from kinematic stress
+
+2. **Feature Engineering** (`feature-engineering.py`)
+   - Static quality prediction using milk attributes (pH, temperature, taste, odor, fat, turbidity, color)
+   - Random Forest classifier for baseline quality grading
+   - Demonstrates feasibility of mapping quality attributes to grades
+
+3. **Kinematic Stress Calculation** (`ks-calculation.py`)
+   - Synthetic accelerometer data generation simulating Indian road conditions
+   - Butterworth bandpass filter implementation
+   - Root Mean Square (RMS) calculation for Kinematic Stress Index
+   - IRI proxy derivation from vibration data
+
+4. **LSTM RUL Predictor** (`model-lstm.py`)
+   - Two-layer LSTM architecture (128 and 64 units)
+   - Dropout regularization (0.3) to prevent overfitting
+   - Predicts Remaining Useful Life (RUL) from time-series sensor data
+
+### Libraries & Dependencies
+
+- **numpy** - Numerical computing and array operations
+- **pandas** - Data manipulation and analysis
+- **scipy** - Signal processing (Butterworth filters, bandpass filtering)
+- **scikit-learn** - Machine learning (Random Forest, preprocessing, train/test split)
+- **tensorflow/keras** - Deep learning framework for LSTM implementation
+
+### Installation
+
+```bash
+pip install numpy pandas scipy scikit-learn tensorflow
+```
+
+### Running the Application
+
+Execute each module independently to test different components:
+
+```bash
+# Test signal filtering and MKT calculation
+python filter.py
+
+# Test static quality prediction
+python feature-engineering.py
+
+# Test kinematic stress calculation from accelerometer data
+python ks-calculation.py
+
+# View LSTM model architecture
+python model-lstm.py
+```
+
+### Key Parameters
+
+- **Sensor Sampling Rate**: 50 Hz (configurable in `filter.py` and `ks-calculation.py`)
+- **Bandpass Filter Range**: 0.5-20 Hz (isolates road vibration from gravity and noise)
+- **Arrhenius Constants**: Ea = 83.14 kJ/mol, R = 8.314 J/mol·K
+- **LSTM Architecture**: 128 → 64 units with tanh activation
+- **Dropout Rate**: 0.3
+
